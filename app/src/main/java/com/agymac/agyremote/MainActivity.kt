@@ -10,6 +10,7 @@ import android.webkit.WebChromeClient
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
@@ -45,8 +46,6 @@ class MainActivity : ComponentActivity() {
     private val webFileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        // 兼容澎湃 OS「安全访问」等多选文件选择器：多选模式下 URI 放在 clipData 中，
-        // 而系统默认的 FileChooserParams.parseResult 只读 data.data 会返回 null。
         val uris: Array<Uri>? = if (result.resultCode == RESULT_OK && result.data != null) {
             val data = result.data!!
             val clipData = data.clipData
@@ -104,8 +103,16 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            navigationBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            )
+        )
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -265,6 +272,32 @@ class MainActivity : ComponentActivity() {
         } else {
             cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
         }
+    }
+
+    private fun copyUriToFileProviderCache(uri: Uri): Uri? {
+        return runCatching {
+            val resolver = contentResolver
+            var name = "media_${System.currentTimeMillis()}"
+            resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                    if (idx >= 0) c.getString(idx)?.takeIf { it.isNotBlank() }?.let { name = it }
+                }
+            }
+            if (!name.contains(".")) {
+                val mime = resolver.getType(uri).orEmpty()
+                val ext = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)
+                if (!ext.isNullOrBlank()) name = "$name.$ext"
+            }
+            val dir = File(cacheDir, "shared").apply { mkdirs() }
+            val outFile = File(dir, "${System.currentTimeMillis()}_$name")
+            resolver.openInputStream(uri)?.use { input ->
+                outFile.outputStream().use { output -> input.copyTo(output) }
+            } ?: return null
+            val fpUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", outFile)
+            grantUriPermission(packageName, fpUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            fpUri
+        }.getOrNull()
     }
 
     private fun launchCameraCapture() {

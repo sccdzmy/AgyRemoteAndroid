@@ -102,7 +102,6 @@ class KeepAliveService : Service() {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openPendingIntent)
-            .addAction(replyAction)
             .addAction(0, "停止保活", stopPendingIntent)
             .addExtras(islandExtras)
             .build()

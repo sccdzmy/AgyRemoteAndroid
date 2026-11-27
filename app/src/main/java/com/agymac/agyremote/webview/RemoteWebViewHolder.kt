@@ -218,9 +218,9 @@ class RemoteWebViewHolder(
                     needsRecoveryReload = false
                     view?.removeCallbacks(stallWatchdogRunnable)
                     view?.removeCallbacks(connectingWatchdogRunnable)
-                    // 页面加载完后检查 14 秒内是否一直卡在 Connecting to instance
+                    // 页面加载完后检查 25 秒内是否仍卡死在 Connecting to instance（避免 14 秒过早打断正常慢网握手）
                     if (url?.contains("antigravity.google.com") == true) {
-                        view?.postDelayed(connectingWatchdogRunnable, 14_000L)
+                        view?.postDelayed(connectingWatchdogRunnable, 25_000L)
                     } else {
                         mainFrameRetryCount = 0
                     }
