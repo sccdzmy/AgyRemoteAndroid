@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 科技感外环轨道（反重力/远程连接意象） -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,62 C26,42 46,30 68,34 C82,37 88,47 84,56 C79,66 60,74 38,71"
+        android:strokeAlpha="0.85"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+
+    <!-- 现代几何无衬线反重力 A 标志 -->
+    <path android:pathData="M54,27 L75,77 L65.5,77 L54,48 L42.5,77 L33,77 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="77"
+                android:startX="54"
+                android:startY="27"
+                android:type="linear">
+                <item android:color="#FFFFFF" android:offset="0.0" />
+                <item android:color="#BAE6FD" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 悬浮能量节点（代替传统横杠） -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M54,62m-4.8,0a4.8,4.8 0,1 1,9.6 0a4.8,4.8 0,1 1,-9.6 0" />
+
+    <!-- 右上角远程信号亮点 -->
+    <path
+        android:fillColor="#A5B4FC"
+        android:pathData="M78,36m-3.2,0a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0" />
+</vector>

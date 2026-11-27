@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AgyRemote</string>
+    <string name="notification_channel_keep_alive">远程连接保活服务</string>
+    <string name="notification_channel_keep_alive_desc">保持后台 WebView 活跃，防止切换应用时断连重载</string>
+</resources>
